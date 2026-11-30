@@ -30,12 +30,12 @@ left regenerates a sizing / ports / checklist document on the right. See `README
 - `index_ref.html` and `index_test.html` are frozen validation snapshots — do not edit them. The two PDFs are CAST reference material supplied by the maintainer.
 
 ## Testing
-`tests/` holds the regression suite (Playwright + Chromium preinstalled): run from the repo root with `CHROMIUM_PATH=/opt/pw-browsers/chromium` and `NODE_PATH` pointing at a folder with `playwright`, `eslint`, `globals`, `axe-core` (`npm install`, or a scratch folder):
+`tests/` holds the regression suite (Playwright + Chromium preinstalled): run from the repo root with `CHROMIUM_PATH=/opt/pw-browsers/chromium` and `NODE_PATH` pointing at a folder with `playwright`, `eslint`, `globals`, `axe-core` (`npm install`, or a scratch folder; in cloud sessions `/opt/node-tools/node_modules` already holds `playwright` and `eslint`):
 `node tests/syntax.js`, `lint.js`, `sweep.js [--quick]`, `facts.js`, `features.js`, `consistency.js [--quick]`, `profiles.js`, `a11y.js`, `diagram.js [--quick]` (`npm test` = the quick set, `npm run test:full` = the long sweeps). Zero failures is the bar; the GitHub Action `regression-sweep` runs the quick set on every PR and push.
 `tests/profiles.js` compares eight profile snapshots (`tests/snapshots/*.txt`): when a change legitimately alters the generated text, review the diff and refresh with `node tests/profiles.js --update` in the same commit. Details in the skill's step 5–6.
 
 ## Git
 - Develop on the branch the session names; commit messages say *why*, then the attribution lines the session provides.
-- Before a PR: `git fetch origin main`, merge it into the branch if it moved (real merge, no rebase/force-push), push, then open the PR with a body that explains the problem, the fix and how it was verified.
+- Before a PR: `git fetch origin main`, merge it into the branch if it moved (real merge, no rebase/force-push), push, then open the PR with a body that explains the problem, the fix and how it was verified. In cloud sessions without the GitHub MCP tools, use `gh api` REST (create: `POST repos/…/pulls`; merge: `PUT repos/…/pulls/<n>/merge` with the full head SHA) — `gh pr` is refused.
 - Update the `.md` files (README, skill, references, `decisions.md`, `sources.md`) and `sharepoint-documentation-cast-imaging-requirements-builder.html` in the same change as behaviour they describe.
 - A scheduled task re-reads the pages of `sources.md` on the 5th of each month (report only) and a monthly workflow checks the documentation links; act on their reports, they change nothing themselves.

@@ -126,4 +126,6 @@ git log --oneline origin/main..HEAD   # anything here is genuinely unmerged
 
 If your branch has diverged from `origin/main` (which it will, once a previous PR merged), reconcile with a real merge rather than a fast-forward or force-push — `git merge origin/main -m "..."` — then push. Only open a new PR if `origin/main..HEAD` still shows commits; if a previous PR already swallowed everything, there's nothing to open. This isn't optional bookkeeping — skipping it means work silently never reaches `main`.
 
+GitHub access in cloud sessions: the GitHub MCP tools may be retired — then open and merge with `gh api` REST (`gh api repos/<owner>/<repo>/pulls -f title=… -f head=<branch> -f base=main -F body=@body.md`, then `gh api -X PUT repos/<owner>/<repo>/pulls/<n>/merge -f merge_method=merge -f sha=<full 40-char head sha>`); `gh pr …` porcelain (GraphQL) is refused.
+
 Write the PR body to actually explain the bug and the fix (what was wrong, why it mattered, how you verified it), not just "fixed X" — future readers of this repo's PR history are relying on it, since this tool keeps evolving section by section.
