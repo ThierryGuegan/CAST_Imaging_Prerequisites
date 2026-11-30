@@ -191,6 +191,11 @@ const L = require('./lib');
   const ist = await L.resultsText(page);
   ok(/UseIstioGateway: true/.test(ist) && /ignores silently|ignored silently/.test(ist) && /castimaging-gateway/.test(ist) && /CreateLoadBalancer: false/.test(ist), 'Istio callout does not carry the support answer');
   ok(!(await page.evaluate(() => { const b = document.getElementById('disagree-box'); return b ? /Istio setting name/.test(b.textContent) : false; })), 'Istio conflict still listed');
+  // Application Gateway: CAST support's answer (internal load balancer, NSG / VNet prerequisites)
+  await L.set(page, { platform: 'kubernetes', k8sProvider: 'aks', reverseProxy: 'appgw', certSource: 'ca-issued' });
+  const agw = await L.resultsText(page);
+  ok(/UseInternalLoadBalancer: true/.test(agw) && /3\.6\.10/.test(agw) && /Network Contributor/.test(agw) && (await L.checkKeys(page)).some(k => k.indexOf('appgw-internal-lb') === 0), 'Application Gateway callout / checklist do not carry the support answer');
+  ok(!(await page.evaluate(() => { const b = document.getElementById('disagree-box'); return b ? /Application Gateway/.test(b.textContent) : false; })), 'Application Gateway conflict still listed');
   await L.set(page, { platform: 'docker', reverseProxy: 'nginx' });
 
   // CSV

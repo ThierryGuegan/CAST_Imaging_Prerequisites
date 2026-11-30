@@ -41,6 +41,7 @@ The sizing calculator pages contain **no usable formula, table or example** (the
 | Istio on Kubernetes | 2026-11-25 | `UseIstioGateway: true`; `CreateIstioGateway` ignored silently (≤ 3.5.3 leftover); `ExistingIstioGatewayName` optional; `CreateLoadBalancer: false` recommended for production with Istio |
 | `CreateLoadBalancer` | 2026-11-25 | Outside the single-option check (`CreateIngress`, `UseIstioGateway`, `UseGatewayAPI`, `UseApplicationGateway`); default `true`; left on = a separate load balancer next to the chosen option |
 | Neo4j Bolt port | 2026-11-25 | 7697 = Windows default, 7687 = Docker/Linux default; both correct |
+| Application Gateway load balancer | 2026-11-30 | `CreateLoadBalancer: false` is right (UseApplicationGateway already makes `console-gateway-service` / `extendproxy` LoadBalancer Services); internal LB recommended — 3.6.10+ `UseInternalLoadBalancer: true`, ≤ 3.6.9 `CreateLoadBalancer: true` + `UseInternalLoadBalancer: true`; AppGW v2 in the AKS or a peered VNet, NSG 8090 (8085 extendproxy), Network Contributor with a customer VNet |
 | MCP health check | 2026-11-25 | `/mcpserver/healthcheck` (current) = `/mcp/healthcheck` (older, supported) on every platform; `GET /mcp/status` 200 healthy / 503 degraded |
 
 These count as **Confirmed** (the maintainer pasted the answer); quote them as "CAST support", never as a page.
