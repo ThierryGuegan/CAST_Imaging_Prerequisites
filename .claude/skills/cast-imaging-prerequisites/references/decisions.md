@@ -3,6 +3,7 @@
 One line per decision the maintainer made, newest first. **Never re-flag these.** Details, sources and the reasoning live in `documentation-map.md`; record a new decision here *and* there.
 
 ## 2026-12-02
+- **The tool targets the current release, CAST Imaging 3.6.9** (maintainer): no "(3.x.y or later)" qualifiers and no instructions for older releases (JDK ≤ 21 before 3.6.7, the Windows HTTPS variants for ≤ 3.6.8, `application.yml` before 3.6.2, the Application Gateway `cookie-rewrite` rule before 3.6.4, etc.). Kept: versions of other products (Gatekeeper 3.0.1, MCP Server 3.1, PostgreSQL, Helm chart 3.6.10 for `UseInternalLoadBalancer`) and the CHANGELOG history.
 - **No "Points to confirm with CAST" box** in the generated document (maintainer). Inferences and unconfirmed statements stay marked inline (`.hint`); "How to read this document" says so. Do not re-add the box.
 - **RHEL 10 is supported with Podman too** (maintainer). CAST's software page lists RHEL 10 for Docker only; the tool's Podman list now carries it (no maintainer mention in client-facing text).
 - **CAST Operator workstation also needs MobaXterm, PuTTY and WinSCP** (maintainer). On Docker / Podman the ports table adds a conditional *Operator workstation → Linux hosts TCP 22 (SSH / SFTP)* row, labelled inference (the tools are named, not the port).
