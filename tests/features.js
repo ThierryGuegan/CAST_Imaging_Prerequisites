@@ -94,7 +94,7 @@ const L = require('./lib');
   // Docker items, installer variables worksheet, share link
   await L.set(page, { platform: 'docker', scenario: 'dashboards-only', topology: 'single', dbHosting: 'colocated' });
   keys = await L.checkKeys(page);
-  ok(keys.some(k => /^dk-install-plan/.test(k)) && keys.includes('dk-config') && keys.includes('dk-prechecks') && keys.includes('dk-dashboards-standalone'), 'Docker items missing');
+  ok(keys.some(k => /^dk-hosts/.test(k)) && keys.includes('dk-config') && keys.includes('dk-prechecks') && keys.includes('dk-dashboards-standalone'), 'Docker items missing');
   const dk = await download(() => page.click('#export-conf'));
   ok(/DB_MODE=embedded/.test(dk.text) && /DASHBOARD_STANDALONE_ENABLED=true/.test(dk.text) && !/undefined/.test(dk.text), 'Docker worksheet');
   await L.set(page, { platform: 'windows', scenario: 'full', topology: 'multi', dbHosting: 'dedicated' });
