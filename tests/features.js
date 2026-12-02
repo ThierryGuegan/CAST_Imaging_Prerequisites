@@ -168,7 +168,7 @@ const L = require('./lib');
   ok(await page.evaluate(() => !!document.getElementById('at-a-glance') && /to decide/.test(document.getElementById('at-a-glance').textContent)), 'at a glance missing');
   ok(await page.evaluate(() => !!document.getElementById('disagree-box') && /Shared folder protocol/.test(document.getElementById('disagree-box').textContent)), 'conflicts box missing');
   keys = await L.checkKeys(page);
-  ok(keys.includes('mcp-install:docker') && keys.includes('install-fixed:docker'), 'MCP install / install-fixed items missing');
+  ok(keys.includes('mcp-settings:docker') && keys.includes('install-fixed:docker'), 'MCP settings / install-fixed items missing');
   await L.set(page, { platform: 'docker', ctxUrl: false, mcp: false, topology: 'single' });
   ok(await page.evaluate(() => !document.getElementById('disagree-box')), 'conflicts box shown without a conflict');
 

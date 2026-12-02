@@ -3,6 +3,7 @@
 One line per decision the maintainer made, newest first. **Never re-flag these.** Details, sources and the reasoning live in `documentation-map.md`; record a new decision here *and* there.
 
 ## 2026-12-02
+- Checklist phases (maintainer): `win-install-media` (installer download, unzip path without `(`, `)`, `!`) stays, in **prepare**; `mcp-install` becomes `mcp-settings:<platform>` — "MCP Server 3.1 settings decided (package … downloaded from CAST Extend)" — in **decide**.
 - **Questionnaire answers survive a page reload** (maintainer): stored in this browser (`castImagingAnswers:v1`), restored at load; a share link `#a=…` takes precedence. Checklist ticks were already kept. A **Reset answers** button puts every question back to its default (ticks kept).
 - **The checklist lists prerequisites, not installation steps** (maintainer): "MCP Server 3.1 + Gatekeeper MCP deployed" is removed; the MCP client authentication choice stays as `mcp-auth[:k8s]` (decide). Don't add "X deployed" items for what the installation itself does.
 - Same rule (maintainer): the Docker / Podman **install plan** item (`dk-install-plan`: package download, `chmod`, script order, container count, log location) is removed — only its prerequisites stay, as `dk-hosts[:offline]` (prepare): `*_HOSTNAME` FQDN or static IP, images on every host when offline. **No mention of Docker on WSL 2** anywhere (maintainer). The MCP section no longer says "Deploy the MCP Server" or gives the Windows installer command; it describes the component and its prerequisites.
