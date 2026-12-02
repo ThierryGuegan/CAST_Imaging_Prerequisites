@@ -500,6 +500,7 @@
       <button class="btn secondary" id="save-json" type="button" title="Download your answers (and checklist ticks) as a JSON file to reuse later">📥 Save answers (JSON)</button>
       <button class="btn secondary" id="import-json" type="button" title="Load answers saved earlier from a JSON file">📤 Import answers (JSON)</button>
       <button class="btn secondary" id="compare-json" type="button" title="Compare your current answers with a saved answers file (e.g. POC vs production)">🔍 Compare with a saved file</button>
+      <button class="btn secondary" id="reset-answers" type="button" title="Put every question back to its default answer (checklist ticks are kept)">↺ Reset answers</button>
       <input type="file" id="compare-json-file" accept="application/json,.json" hidden>
       <button class="btn secondary" id="collapse-all" type="button" title="Fold every section of the document">▾ Collapse sections</button>
       <button class="btn secondary" id="expand-all" type="button">▸ Expand sections</button>
@@ -538,6 +539,7 @@
   // clock and tells you nothing about how fresh the underlying content is.
   var TOOL_VERSION = '2026-12-02';
   var CHANGELOG = [
+    ['2026-12-02', 'Reset answers button: every question back to its default, checklist ticks kept'],
     ['2026-12-02', 'Questionnaire answers are kept when the page is reloaded (stored in this browser; a share link still takes precedence)'],
     ['2026-12-02', 'Docker on WSL 2 no longer mentioned (maintainer)'],
     ['2026-12-02', 'Installation steps removed from the prerequisites: the Docker / Podman install plan (only the host rules stay) and the MCP Server deployment wording (maintainer)'],
@@ -2608,6 +2610,20 @@
     reader.readAsText(file);
   });
   document.getElementById('save-html').addEventListener('click', function(){ exportHtml('full'); });
+  // Reset: every questionnaire control back to the default written in the page; checklist ticks are kept.
+  document.getElementById('reset-answers').addEventListener('click', function(){
+    if(!window.confirm('Reset every answer to its default? Checklist ticks are kept.')) return;
+    document.querySelectorAll('#form-pane input').forEach(function(el){
+      if(el.type === 'radio' || el.type === 'checkbox') el.checked = el.defaultChecked;
+      else if(el.type === 'text') el.value = el.defaultValue;
+    });
+    try { localStorage.removeItem('castImagingClientProject'); } catch(e){}
+    reverseProxyTouched = false;
+    syncReverseProxyDefault();
+    render();
+    persistAnswers();
+    ioStatus('Answers reset to their defaults.', false);
+  });
 
   try {
     var savedProject = localStorage.getItem('castImagingClientProject');

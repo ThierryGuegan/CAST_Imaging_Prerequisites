@@ -38,7 +38,7 @@ connections) — and the document on the right regenerates live, starting with a
 - A pre-installation checklist built from your actual answers, grouped by the machine or
   role responsible for each item. Ticks are remembered in your browser.
 
-Your answers and checklist ticks are kept in your browser when the page is reloaded (a share link takes precedence).
+Your answers and checklist ticks are kept in your browser when the page is reloaded (a share link takes precedence); **Reset answers** puts every question back to its default and keeps the ticks.
 The whole result can be printed / saved as PDF (the questionnaire pane and the
 "generated live" wording are hidden from the print output), or saved with **Save as HTML**
 as a standalone page. The **Export checklist as HTML** button downloads just the checklist,

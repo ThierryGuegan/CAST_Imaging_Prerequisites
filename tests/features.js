@@ -118,6 +118,12 @@ const L = require('./lib');
   await page.goto(page.url().split('#')[0]); await page.reload();
   const kept = await page.evaluate(() => ({ p: document.querySelector('input[name=platform]:checked').value, s: document.querySelector('input[name=scenario]:checked').value, h: document.getElementById('highlight').checked }));
   ok(kept.p === 'windows' && kept.s === 'analysis-dashboards' && kept.h === true, 'answers not kept after a reload: ' + JSON.stringify(kept));
+  // Reset answers: back to the page defaults, checklist ticks kept, reload keeps the reset
+  await page.evaluate(() => { window.confirm = () => true; document.getElementById('reset-answers').click(); });
+  const def = await page.evaluate(() => ({ p: document.querySelector('input[name=platform]:checked').value, s: document.querySelector('input[name=scenario]:checked').value, h: document.getElementById('highlight').checked, dp: document.querySelector('input[name=platform][checked]').value, ds: document.querySelector('input[name=scenario][checked]').value }));
+  ok(def.p === def.dp && def.s === def.ds && def.h === false, 'reset did not restore the defaults: ' + JSON.stringify(def));
+  await page.reload();
+  ok(await page.evaluate(() => document.querySelector('input[name=platform]:checked').value === document.querySelector('input[name=platform][checked]').value), 'reset not kept after a reload');
   await L.set(page, { platform: 'docker', scenario: 'full', auth: 'local', reverseProxy: 'nginx', highlight: false });
 
   // Advanced options: URL path and certificate-based database connections
