@@ -22,6 +22,9 @@ connections) — and the document on the right regenerates live, starting with a
 - A network ports / FQDN allowlist matrix filtered to the flows your configuration
   actually needs — no unused rows, no wildcards, each row confidence-labeled as
   mandatory, conditional, optional, or recommended.
+- Workstations: the end-user workstation and, when the scenario includes analysis, the **CAST Operator
+  workstation** (x64 machine or VDI with 7-Zip, Chrome or Firefox, Notepad++, DBeaver, Flat Python / Flat Eclipse,
+  e-mail and the CAST Support portal, per CAST's Operator-environment requirements).
 - Database requirements (CAST Imaging supports PostgreSQL only) matched to your chosen
   hosting model, plus Neo4j requirements when your scenario includes the Viewer.
 - Reverse proxy (a mandatory prerequisite — Kubernetes Gateway API is preselected on
