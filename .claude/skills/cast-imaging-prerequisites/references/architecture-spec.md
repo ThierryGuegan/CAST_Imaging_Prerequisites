@@ -728,6 +728,7 @@ text inputs by id), so a new questionnaire control is saved and restored with no
 controls inside `#form-pane` with a `name`/`id`. `checklistTicks` are the ids ticked in
 `localStorage['castImagingChecklist:v2:<id>']`; import *replaces* them. `reverseProxyChosenByUser`
 restores `reverseProxyTouched`, so an imported choice isn't overwritten by the platform default.
+The same answers object is also kept in `localStorage['castImagingAnswers:v1']` on every form `input` / `change` (`persistAnswers()`) and re-applied at load by `restoreSavedAnswers()` through `applyAnswers()` (stored ticks kept) — skipped when the URL carries a share link `#a=…`, which wins.
 Import never trusts the file: JSON parse in try/catch, size cap (1 MB), `format`/`schema` check
 (a newer schema is refused), radio values must match one of the group's own options, checkboxes must be
 booleans, text is length-capped and only ever set as a value (no HTML), tick ids must match

@@ -113,6 +113,13 @@ const L = require('./lib');
   ok(back.p === 'podman' && back.s === 'viewer-readonly' && back.n === 'ACME – test', 'share link did not restore the answers: ' + JSON.stringify(back));
   await L.set(page, { platform: 'docker', scenario: 'full', auth: 'local', reverseProxy: 'nginx' });
 
+  // answers survive a reload without a share link (maintainer, 2026-12-02)
+  await L.set(page, { platform: 'windows', scenario: 'analysis-dashboards', mcp: false, highlight: true });
+  await page.goto(page.url().split('#')[0]); await page.reload();
+  const kept = await page.evaluate(() => ({ p: document.querySelector('input[name=platform]:checked').value, s: document.querySelector('input[name=scenario]:checked').value, h: document.getElementById('highlight').checked }));
+  ok(kept.p === 'windows' && kept.s === 'analysis-dashboards' && kept.h === true, 'answers not kept after a reload: ' + JSON.stringify(kept));
+  await L.set(page, { platform: 'docker', scenario: 'full', auth: 'local', reverseProxy: 'nginx', highlight: false });
+
   // Advanced options: URL path and certificate-based database connections
   await L.set(page, { platform: 'docker', scenario: 'full', dbHosting: 'dedicated', ctxUrl: true, dbTls: true });
   keys = await L.checkKeys(page);

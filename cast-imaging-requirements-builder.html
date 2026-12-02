@@ -538,6 +538,7 @@
   // clock and tells you nothing about how fresh the underlying content is.
   var TOOL_VERSION = '2026-12-02';
   var CHANGELOG = [
+    ['2026-12-02', 'Questionnaire answers are kept when the page is reloaded (stored in this browser; a share link still takes precedence)'],
     ['2026-12-02', 'Docker on WSL 2 no longer mentioned (maintainer)'],
     ['2026-12-02', 'Installation steps removed from the prerequisites: the Docker / Podman install plan (only the host rules stay) and the MCP Server deployment wording (maintainer)'],
     ['2026-12-02', 'Checklist: "MCP Server 3.1 + Gatekeeper MCP deployed" removed (part of the installation, not a prerequisite); the MCP client authentication choice stays as a decision'],
@@ -2383,6 +2384,7 @@
       });
     } catch(e){}
     render();
+    if(typeof persistAnswers === 'function') persistAnswers();
     return {applied: applied, ignored: ignored};
   }
 
@@ -2644,6 +2646,25 @@
 
   document.getElementById('form-pane').addEventListener('input', render);
   document.getElementById('form-pane').addEventListener('change', render);
+  // Answers survive a page reload (this browser only); a share link (#a=…) still wins.
+  var ANSWERS_STORAGE_KEY = 'castImagingAnswers:v1';
+  function persistAnswers(){
+    try { localStorage.setItem(ANSWERS_STORAGE_KEY, JSON.stringify({format: ANSWERS_FORMAT, schema: ANSWERS_SCHEMA, answers: collectAnswers(), reverseProxyChosenByUser: reverseProxyTouched})); } catch(e){}
+  }
+  document.getElementById('form-pane').addEventListener('input', persistAnswers);
+  document.getElementById('form-pane').addEventListener('change', persistAnswers);
+  function restoreSavedAnswers(){
+    if(/^#a=/.test(location.hash || '')) return;
+    var raw = null;
+    try { raw = localStorage.getItem(ANSWERS_STORAGE_KEY); } catch(e){ return; }
+    if(!raw) return;
+    try {
+      var data = JSON.parse(raw);
+      data.checklistTicks = collectTicks();   // keep the ticks already stored
+      applyAnswers(data);
+    } catch(e){ try { localStorage.removeItem(ANSWERS_STORAGE_KEY); } catch(err){} }
+  }
+  restoreSavedAnswers();
   document.getElementById('results-content').addEventListener('change', function(e){
     if(e.target && e.target.id === 'ports-mandatory'){ portsMandatoryOnly = e.target.checked; applyPortsFilter(); return; }
     if(e.target && e.target.name === 'checklist-view'){ checklistByPhase = e.target.value === 'phase'; render(); return; }
