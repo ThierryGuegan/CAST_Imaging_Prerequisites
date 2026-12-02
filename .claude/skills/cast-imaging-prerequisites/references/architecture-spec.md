@@ -713,7 +713,7 @@ group exists only on VM platforms with `hasDistributedNodes(a)` (otherwise its i
 core/single group, and on Kubernetes they're cluster-wide, not per pod — no `curl` item there);
 Extend access and image-pull items belong to that "every server" group, since analysis-nodes need
 them too; MCP client → LLM reachability goes in the End-user workstation group; the CAST Operator
-workstation group (`operator-workstation`, `operator-db`, `operator-support` in prepare, `operator-email` in decide) and the Report Generator item exist only with analysis / dashboards; the ports table adds a conditional *CAST Operator workstation (DBeaver) → PostgreSQL* row and the Support-portal row becomes *recommended* with analysis; and
+workstation group (`operator-workstation`, `operator-db`, `operator-support` in prepare, `operator-email` in decide) and the Report Generator item exist only with analysis / dashboards; the ports table adds a conditional *CAST Operator workstation (DBeaver) → PostgreSQL* row, on Docker / Podman a conditional *Operator (MobaXterm, PuTTY, WinSCP) → Linux hosts :22 SSH / SFTP* row (inference), and the Support-portal row becomes *recommended* with analysis; and
 every requirement a results section states as mandatory (PostgreSQL version/HA, self-signed trust,
 HTTPS-for-SAML, LDAPS CA trust) needs an item — check this whenever you add a requirement to a
 section. Group titles follow the same wording rules as the rest of the file ("Cluster / core pods",

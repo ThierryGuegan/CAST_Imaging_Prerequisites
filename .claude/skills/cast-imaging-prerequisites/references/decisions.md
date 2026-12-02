@@ -3,6 +3,8 @@
 One line per decision the maintainer made, newest first. **Never re-flag these.** Details, sources and the reasoning live in `documentation-map.md`; record a new decision here *and* there.
 
 ## 2026-12-02
+- **RHEL 10 is supported with Podman too** (maintainer). CAST's software page lists RHEL 10 for Docker only; the tool's Podman list now carries it (no maintainer mention in client-facing text).
+- **CAST Operator workstation also needs MobaXterm, PuTTY and WinSCP** (maintainer). On Docker / Podman the ports table adds a conditional *Operator workstation → Linux hosts TCP 22 (SSH / SFTP)* row, labelled inference (the tools are named, not the port).
 - **CAST Operator workstation OS: Windows** (maintainer), x64, physical machine or VDI.
 - **CAST Operator environment** (CAST requirements text pasted by the maintainer, "Other software required (x64) – CAST Operator environment"): with analysis, the former "Delivery / analyst workstation" is the **CAST Operator workstation** — x64 physical machine or VDI; Console access; source code (folder or zip) and a read/write working directory; Chrome or Firefox; 7-Zip; Notepad++ or similar; DBeaver on the Analysis, Dashboard and Measurement schemas; Flat Python + Flat Eclipse for custom extensions; most tools in a CAST zip; e-mail (customer-domain account or access to CAST mail services); CAST Support portal `castsoftware.zendesk.com`. Tool: workstation row, DBeaver → PostgreSQL row (conditional; port-forward inference on Kubernetes with in-cluster PostgreSQL), Support portal row *recommended*, checklist `operator-workstation`, `operator-db`, `operator-support` (prepare), `operator-email` (decide). The CAST mail-service hosts are not stated — the tool says to ask CAST.
 

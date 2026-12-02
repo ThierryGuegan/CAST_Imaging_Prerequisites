@@ -195,7 +195,7 @@ const L = require('./lib');
   await L.set(page, { platform: 'docker', scenario: 'full', reverseProxy: 'nginx' });
   const opTxt = await L.resultsText(page);
   const opKeys = await L.checkKeys(page);
-  ok(/CAST Operator workstation/.test(opTxt) && /7-Zip/.test(opTxt) && /DBeaver/.test(opTxt) && /Flat Eclipse/.test(opTxt) && ['operator-workstation', 'operator-db', 'operator-email', 'operator-support'].every(k => opKeys.includes(k)), 'CAST Operator workstation content missing');
+  ok(/CAST Operator workstation/.test(opTxt) && /7-Zip/.test(opTxt) && /DBeaver/.test(opTxt) && /Flat Eclipse/.test(opTxt) && /MobaXterm/.test(opTxt) && /WinSCP/.test(opTxt) && ['operator-workstation', 'operator-db', 'operator-email', 'operator-support'].every(k => opKeys.includes(k)), 'CAST Operator workstation content missing');
   await L.set(page, { scenario: 'viewer-readonly' });
   ok(!/CAST Operator/.test(await L.resultsText(page)), 'CAST Operator content shown without analysis');
   await L.set(page, { scenario: 'full' });
