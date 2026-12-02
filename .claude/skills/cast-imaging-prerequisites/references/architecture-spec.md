@@ -603,7 +603,7 @@ own.
    **Machine-count model**: `serverMachineCount` counts server-side machines/pods 1:1 (each row in
    `sizingRows`, adjusted for the managed-DBaaS row — see the "Architecture diagram conventions"
    section below). Workstations are different: `hasAnalysis(a)`
-   adds a second *role* (delivery/analyst) alongside the always-present end-user role, but the two
+   adds a second *role* (CAST Operator) alongside the always-present end-user role, but the two
    roles don't need two separate physical machines — the same person can cover both. So
    `workstationMachineCount` is always `1` regardless of role count; `workstationRoleCount` (still
    tracked separately, e.g. for the diagram's role count) is not added again on top of it. The
