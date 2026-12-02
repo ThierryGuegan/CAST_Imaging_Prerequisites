@@ -1,9 +1,9 @@
-At a glance — Docker · Full (analysis + Viewer + Dashboards) · Single machine: 1 server machine(s) and 2 workstation role(s); 10 mandatory network flows out of 17; checklist: 8 to decide, 11 to prepare, 2 for the install day, 2 after the installation.
+At a glance — Docker · Full (analysis + Viewer + Dashboards) · Single machine: 1 server machine(s) and 2 workstation role(s); 10 mandatory network flows out of 18; checklist: 9 to decide, 13 to prepare, 2 for the install day, 2 after the installation.
 How to read this document
 Points to confirm with CAST (2) — statements below are this tool's inference, come from a summary of a CAST page, or are not stated on CAST's pages
 1. Hardware sizing for your profile
 Project scale profile: < 50 applications, 10–50 concurrent users — drives the sizing baseline below.
-Minimum footprint: 2 machines — 1 server machine (see Section 1's Server components table) + 1 workstation covering 2 roles (end-user + delivery/analyst — can be the same machine, or split across more if your team prefers) (see Workstation components table).
+Minimum footprint: 2 machines — 1 server machine (see Section 1's Server components table) + 1 workstation covering 2 roles (end-user + CAST Operator — can be the same machine, or split across more if your team prefers) (see Workstation components table).
 Server components
 Component	vCPU	RAM	Disk
 Single machine (imaging-services + analysis-node + imaging-viewer + dashboards + PostgreSQL + Neo4j)	8	64 GB	1024 GB
@@ -12,7 +12,7 @@ CAST's hard floors — already respected above: Disk: 256 GB min/node (SSD or eq
 Workstation components
 Component	Operating system	Hardware	Software
 End-user workstation (10–50 users)	Windows, macOS, or Linux — any current browser works. Windows specifically required for: CAST Report Generator's interactive UI (a Linux-capable CLI-only variant, "Report Generator for Dashboards", exists as an alternative).	8 GB RAM, 1920×1080 recommended for architecture/dependency graphs	Chrome (latest), Edge ≥ 44, Firefox ≥ 95, Safari ≥ 12; CAST Report Generator (optional — see note below)
-Delivery / analyst workstation	Windows, macOS, or Linux — any current browser works	8 GB RAM minimum, plus local disk for source checkouts	Browser (ZIP uploads go through the Console) + SCM client tools (optional — only if staff prepare source checkouts themselves; see question 9 for how source reaches the analysis-node). No JDK needed here — CAST requires it on Windows servers only
+CAST Operator workstation (onboarding and analysis)	x64, a physical machine or a VDI (OS not stated; Notepad++ is Windows-only)	8 GB RAM minimum, plus a local working directory with read/write rights to extract, reorganise and repackage the source code	Google Chrome or Mozilla Firefox (Console, dashboards, online documentation); 7-Zip; Notepad++ or a similar editor; DBeaver (queries on the CAST Analysis, Dashboard and Measurement schemas); for custom CAST extensions only, Flat Python and Flat Eclipse — most of them in a zip file prepared by CAST; access to the source code to analyse (folder or zip); e-mail with the application teams and CAST; the CAST Support portal (CAST's Operator-environment requirements, supplied by the maintainer). SCM client tools only if staff prepare checkouts themselves (question 9). No JDK needed here — CAST requires it on Windows servers only
 CAST Report Generator — a standalone tool, not bundled with CAST Imaging, for exporting Word/Excel/PowerPoint deliverables: requires Microsoft .NET 8 SDK (its installer offers to install this automatically); requires an API key generated from the CAST Imaging user profile (see Section 3's network row for the path it uses). Microsoft Office itself is not required to generate reports — only to open/edit the generated files or customize templates. Source: doc.castsoftware.com/imaging/install/report-generator, doc.castsoftware.com/export-v2/doccom/cast-report-generator.
 Named components (architecture overview)
 
@@ -145,8 +145,9 @@ imaging-services	extend.castsoftware.com	443	HTTPS	Product updates and licensing
 analysis-node(s)	extend.castsoftware.com	443	HTTPS	Extensions catalog — technology analyzers used during analysis	Mandatory
 Every CAST Imaging machine	registry-1.docker.io, auth.docker.io, production.cloudflare.docker.com	443	HTTPS	Pull CAST's Docker Hub images at install/update time — Exact hostnames per Docker's documented pull path	Mandatory
 analysis-node(s)	Your private Maven repository (e.g. Nexus / Artifactory)	443 (per your repository)	HTTPS	Dependency resolution for analyses that use a private Maven repository — Per customer — host, port and credentials are yours; CAST names no fixed endpoint. Only if your analysed applications resolve Maven dependencies from a private repository	Conditional
-Administrator / delivery workstation	castsoftware.zendesk.com	443	HTTPS	CAST Support portal (tickets, downloads) — Browser access from the workstations (e.g. the operator machine), not from the CAST Imaging servers	Optional
-Administrator / delivery workstation	doc.castsoftware.com	443	HTTPS	CAST online documentation — Browser access from the workstations, not from the CAST Imaging servers	Optional
+CAST Operator / administrator workstation	castsoftware.zendesk.com	443	HTTPS	CAST Support portal (open and follow tickets, downloads) — Browser access from the workstations, not from the CAST Imaging servers — part of the CAST Operator environment (CAST's Operator-environment requirements, supplied by the maintainer)	Recommended
+CAST Operator workstation (DBeaver)	PostgreSQL (co-located on the single machine)	2285 (default, configurable)	TCP	Queries on the CAST Analysis, Dashboard and Measurement schemas to check results or create missing links and objects — CAST Operator environment (CAST's Operator-environment requirements, supplied by the maintainer)	Conditional
+CAST Operator / administrator workstation	doc.castsoftware.com	443	HTTPS	CAST online documentation — Browser access from the workstations, not from the CAST Imaging servers	Optional
 4. Reverse Proxy & HTTPS / TLS
 A reverse proxy is a mandatory prerequisite. A reverse proxy (or equivalent load balancer/Ingress) in front of Gateway is required for installation, independent of whether HTTPS is enabled — CAST Imaging is not intended to be run with Gateway directly internet-facing.
 HTTPS/SSL itself is not mandatory, but highly recommended. CAST Imaging can be served over plain HTTP through that reverse proxy; enable HTTPS whenever the deployment is reachable beyond a fully trusted, isolated network segment — which in practice means almost every deployment beyond a fully offline POC.
@@ -168,7 +169,7 @@ Allow outbound HTTPS (443) from imaging-services and every analysis-node to exte
 Generate an API key from the CAST Extend website and configure it in CAST Imaging / CAST Extend client to authenticate extension downloads.
 Obtain a valid CAST Imaging license key from your CAST account team; confirm it covers the modules you selected (MCP/AI: no; Highlight integration: no).
 7. Pre-installation checklist for your profile
-Minimum footprint: 2 machines — 1 server machine (see Section 1's Server components table) + 1 workstation covering 2 roles (end-user + delivery/analyst — can be the same machine, or split across more if your team prefers) (see Workstation components table).
+Minimum footprint: 2 machines — 1 server machine (see Section 1's Server components table) + 1 workstation covering 2 roles (end-user + CAST Operator — can be the same machine, or split across more if your team prefers) (see Workstation components table).
 
  Group by machine / role    Group by phase (decide, prepare, install, after)
 
@@ -199,5 +200,8 @@ Self-signed certificate (or its CA) trusted on every workstation that accesses C
 End-user workstation
 Browser (Chrome latest, Edge ≥ 44, Firefox ≥ 95 or Safari ≥ 12), 8 GB RAM, and 1920×1080 resolution requirements communicated to end users
 CAST Report Generator installed (Windows, .NET 8 SDK, API key from CAST Imaging user profile) on workstations that need Word/Excel/PowerPoint report exports — see install/report-generator / export-v2/doccom/cast-report-generator
-Delivery / analyst workstation
-Browser access to the Console communicated to delivery/analyst staff; SCM client tools only if they prepare source checkouts themselves — see question 9 for how source reaches the analysis-node
+CAST Operator workstation
+CAST Operator environment ready (x64 machine or VDI): Console access; source code to analyse (folder or zip) and a working directory with read/write rights; Chrome or Firefox; 7-Zip; Notepad++ or similar; DBeaver; Flat Python and Flat Eclipse if a custom extension is needed — most from CAST's tool zip. SCM client tools only if the Operator prepares checkouts (question 9)
+DBeaver access from the Operator workstation to the CAST Analysis, Dashboard and Measurement schemas on PostgreSQL (see the ports table)
+E-mail for the Operator decided: an account in your own domain, or network access to the Operator's CAST mail services (ask CAST for the hosts)
+Operator can reach the CAST Support portal (castsoftware.zendesk.com) to open and follow tickets

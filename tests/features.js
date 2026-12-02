@@ -191,6 +191,15 @@ const L = require('./lib');
   const ist = await L.resultsText(page);
   ok(/UseIstioGateway: true/.test(ist) && /ignores silently|ignored silently/.test(ist) && /castimaging-gateway/.test(ist) && /CreateLoadBalancer: false/.test(ist), 'Istio callout does not carry the support answer');
   ok(!(await page.evaluate(() => { const b = document.getElementById('disagree-box'); return b ? /Istio setting name/.test(b.textContent) : false; })), 'Istio conflict still listed');
+  // CAST Operator workstation (maintainer-supplied CAST requirements): only with analysis
+  await L.set(page, { platform: 'docker', scenario: 'full', reverseProxy: 'nginx' });
+  const opTxt = await L.resultsText(page);
+  const opKeys = await L.checkKeys(page);
+  ok(/CAST Operator workstation/.test(opTxt) && /7-Zip/.test(opTxt) && /DBeaver/.test(opTxt) && /Flat Eclipse/.test(opTxt) && ['operator-workstation', 'operator-db', 'operator-email', 'operator-support'].every(k => opKeys.includes(k)), 'CAST Operator workstation content missing');
+  await L.set(page, { scenario: 'viewer-readonly' });
+  ok(!/CAST Operator/.test(await L.resultsText(page)), 'CAST Operator content shown without analysis');
+  await L.set(page, { scenario: 'full' });
+
   // Application Gateway: CAST support's answer (internal load balancer, NSG / VNet prerequisites)
   await L.set(page, { platform: 'kubernetes', k8sProvider: 'aks', reverseProxy: 'appgw', certSource: 'ca-issued' });
   const agw = await L.resultsText(page);

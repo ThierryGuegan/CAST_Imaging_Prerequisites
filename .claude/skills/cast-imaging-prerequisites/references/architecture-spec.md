@@ -484,7 +484,7 @@ what already happens to be drawn.
   `k8sPodRequestCount`, which also leaves out a dedicated database — the Extend Local Server is never counted
   here, since it's co-located with whichever host runs Gateway/imaging-services, not a separately
   provisioned machine) and `workstationRoleCount` (1 for the end-user workstation, +1 when
-  `hasAnalysis(a)` for the delivery/analyst workstation; note `workstationMachineCount` is always
+  `hasAnalysis(a)` for the CAST Operator workstation; note `workstationMachineCount` is always
   `1` since one physical workstation can cover multiple roles — `workstationDesc` is the
   human-readable string built from these two) right after `sizingRows` is finalized (MCP is already
   folded into row 0 by then), then passes both into `buildArchitectureDiagram(a, counts)` and into the
@@ -592,7 +592,7 @@ own.
    Gateway, Console, Auth service, SSO Service, Control Panel, analysis-node, Viewer, Viewer-APIs,
    ETL service, AI-service, Dashboards, Neo4j, PostgreSQL, extend-proxy — gated by the same
    `has*(a)` predicates as everything else), OS/runtime version requirements, storage locations,
-   and a **Workstation components** table (End-user + Delivery/analyst workstation, with their own
+   and a **Workstation components** table (End-user + CAST Operator workstation — x64 machine or VDI, the tools of CAST's Operator-environment list, `SRC_OP` names the source —, with their own
    Operating system / Hardware / Software columns — the OS column is where any platform constraint
    from an optional add-on surfaces, e.g. CAST Report Generator's Windows-only UI or Notepad++
    having no cross-platform build when Audit context is selected). Server and Workstation
@@ -712,8 +712,8 @@ carry over to "managed". Group rules that audits had to fix: the separate **"Eve
 group exists only on VM platforms with `hasDistributedNodes(a)` (otherwise its items fold into the
 core/single group, and on Kubernetes they're cluster-wide, not per pod — no `curl` item there);
 Extend access and image-pull items belong to that "every server" group, since analysis-nodes need
-them too; MCP client → LLM reachability goes in the End-user workstation group; the Delivery/
-analyst workstation group and the Report Generator item exist only with analysis / dashboards; and
+them too; MCP client → LLM reachability goes in the End-user workstation group; the CAST Operator
+workstation group (`operator-workstation`, `operator-db`, `operator-support` in prepare, `operator-email` in decide) and the Report Generator item exist only with analysis / dashboards; the ports table adds a conditional *CAST Operator workstation (DBeaver) → PostgreSQL* row and the Support-portal row becomes *recommended* with analysis; and
 every requirement a results section states as mandatory (PostgreSQL version/HA, self-signed trust,
 HTTPS-for-SAML, LDAPS CA trust) needs an item — check this whenever you add a requirement to a
 section. Group titles follow the same wording rules as the rest of the file ("Cluster / core pods",

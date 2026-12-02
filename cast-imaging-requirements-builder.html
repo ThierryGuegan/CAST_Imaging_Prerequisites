@@ -536,8 +536,9 @@
   // label changes — not a pure refactor). This is the tool's own "last verified" marker,
   // distinct from the live "Generated <timestamp>" line, which just reflects the viewer's
   // clock and tells you nothing about how fresh the underlying content is.
-  var TOOL_VERSION = '2026-11-30';
+  var TOOL_VERSION = '2026-12-02';
   var CHANGELOG = [
+    ['2026-12-02', 'CAST Operator workstation (x64 machine or VDI): source access and working directory, Chrome/Firefox, 7-Zip, Notepad++, DBeaver, Flat Python/Eclipse, e-mail and Support portal; DBeaver → PostgreSQL row and four checklist items'],
     ['2026-11-30', 'Application Gateway (AKS): internal load balancer per CAST support — CreateLoadBalancer + UseInternalLoadBalancer true on chart 3.6.9, CreateLoadBalancer false + UseInternalLoadBalancer true from 3.6.10; NSG / VNet / Network Contributor prerequisites; no longer a page conflict'],
     ['2026-11-24', 'Entry options for Kubernetes: Istio, Amazon CloudFront (EKS) and Azure Application Gateway (AKS, from CAST\'s chart PDF)'],
     ['2026-11-25', 'Istio on Kubernetes: UseIstioGateway confirmed by CAST support (CreateIstioGateway is an ignored leftover); ExistingIstioGatewayName optional; CreateLoadBalancer: false recommended for production'],
@@ -584,6 +585,7 @@
   // Desktop tooling an audit/structural-analysis engagement needs on top of the standard browser —
   // user-supplied list, not independently verified against CAST's own docs (which don't prescribe
   // client-side audit tooling; this reflects what analysts actually run alongside CAST Imaging).
+  var SRC_OP = 'CAST\'s Operator-environment requirements, supplied by the maintainer';
   var AUDIT_WORKSTATION_TOOLS = ['Microsoft VS Code', 'Notepad++', 'KDiff3', 'Microsoft Word', 'Microsoft Excel', 'Microsoft PowerPoint', 'DBeaver', 'Python 3.15'];
 
   var LLM_FQDN = {
@@ -1222,10 +1224,11 @@
     if(hasAnalysis(a)){
       rows.push({src:'analysis-node' + (isK8s ? ' pod(s)' : '(s)'), dst:'Your private Maven repository (e.g. Nexus / Artifactory)', port:'443 (per your repository)', proto:'HTTPS', purpose:'Dependency resolution for analyses that use a private Maven repository'+viaProxyNote, tag:'conditional', note:'Per customer — host, port and credentials are yours; CAST names no fixed endpoint. Only if your analysed applications resolve Maven dependencies from a private repository'});
     }
-    rows.push({src:'Administrator / delivery workstation', dst:'castsoftware.zendesk.com', port:'443', proto:'HTTPS', purpose:'CAST Support portal (tickets, downloads)', tag:'optional', note:'Browser access from the workstations (e.g. the operator machine), not from the CAST Imaging servers'});
-    rows.push({src:'Administrator / delivery workstation', dst:'doc.castsoftware.com', port:'443', proto:'HTTPS', purpose:'CAST online documentation', tag:'optional', note:'Browser access from the workstations, not from the CAST Imaging servers'});
+    rows.push({src:(hasAnalysis(a) ? 'CAST Operator / administrator workstation' : 'Administrator workstation'), dst:'castsoftware.zendesk.com', port:'443', proto:'HTTPS', purpose:'CAST Support portal (open and follow tickets, downloads)', tag:(hasAnalysis(a) ? 'recommended' : 'optional'), note:'Browser access from the workstations, not from the CAST Imaging servers'+(hasAnalysis(a) ? ' — part of the CAST Operator environment ('+SRC_OP+')' : '')});
+    if(hasAnalysis(a)) rows.push({src:'CAST Operator workstation (DBeaver)', dst:dbDest, port:dbPort, proto:'TCP', purpose:'Queries on the CAST Analysis, Dashboard and Measurement schemas to check results or create missing links and objects', tag:'conditional', note:'CAST Operator environment ('+SRC_OP+')'+(isK8s && a.dbHosting === 'colocated' ? ' — reasonable inference: the in-cluster PostgreSQL is not exposed outside the cluster, so use kubectl / oc port-forward' : '')});
+    rows.push({src:(hasAnalysis(a) ? 'CAST Operator / administrator workstation' : 'Administrator workstation'), dst:'doc.castsoftware.com', port:'443', proto:'HTTPS', purpose:'CAST online documentation', tag:'optional', note:'Browser access from the workstations, not from the CAST Imaging servers'});
     if(a.highlight){
-      rows.push({src:'Administrator / delivery workstation', dst:'cloud.casthighlight.com', port:'443', proto:'HTTPS', purpose:'CAST Highlight SaaS portal (browser access)', tag:'conditional', note:'Highlight integration selected — workstation side; the imaging-services side is listed above'});
+      rows.push({src:(hasAnalysis(a) ? 'CAST Operator / administrator workstation' : 'Administrator workstation'), dst:'cloud.casthighlight.com', port:'443', proto:'HTTPS', purpose:'CAST Highlight SaaS portal (browser access)', tag:'conditional', note:'Highlight integration selected — workstation side; the imaging-services side is listed above'});
     }
 
     if(a.mcp){
@@ -1415,7 +1418,7 @@
     }
 
     // ---- Machine-count summary: how many server machines/pods + workstation machine(s) this profile needs ----
-    // Workstation ROLES (end-user, delivery/analyst) are distinct responsibilities, not necessarily distinct
+    // Workstation ROLES (end-user, CAST Operator) are distinct responsibilities, not necessarily distinct
     // physical machines — the same person/laptop can cover both, so the minimum footprint counts workstations
     // as 1 machine regardless of role count, while still naming every role that machine needs to cover.
     // The Extend Local Server (extend-proxy) is not counted as its own machine: it's a container
@@ -1427,7 +1430,7 @@
     var workstationRoleCount = 1 + (hasAnalysis(a) ? 1 : 0);
     var workstationMachineCount = 1;
     var workstationDesc = hasAnalysis(a)
-      ? '1 workstation covering 2 roles (end-user + delivery/analyst — can be the same machine, or split across more if your team prefers)'
+      ? '1 workstation covering 2 roles (end-user + CAST Operator — can be the same machine, or split across more if your team prefers)'
       : '1 end-user workstation';
     var machineWordSizing = isK8s ? 'pod resource request' : 'server machine';
     // Cluster-node floor per CAST's Kubernetes hardware doc: 2 nodes minimum (AnalysisNodeReplicaCount:1,
@@ -1525,7 +1528,7 @@
     sizingHtml += '<h4>Workstation components</h4>' +
       '<div class="tbl-wrap" tabindex="0" role="region" aria-label="Table (scrollable)"><table><thead><tr><th>Component</th><th>Operating system</th><th>Hardware</th><th>Software</th></tr></thead><tbody>' +
       '<tr><td>End-user workstation ('+esc(LABELS.users[a.users])+')</td><td>'+endUserOs+'</td><td>8 GB RAM'+(hasViewer(a) ? ', 1920×1080 recommended for architecture/dependency graphs' : '')+'</td><td>'+endUserSoftware+'</td></tr>' +
-      (hasAnalysis(a) ? '<tr><td>Delivery / analyst workstation</td><td>Windows, macOS, or Linux — any current browser works</td><td>8 GB RAM minimum, plus local disk for source checkouts</td><td>Browser (ZIP uploads go through the Console) + SCM client tools (optional — only if staff prepare source checkouts themselves; see question 9 for how source reaches the analysis-node). No JDK needed here — CAST requires it on Windows servers only</td></tr>' : '') +
+      (hasAnalysis(a) ? '<tr><td>CAST Operator workstation (onboarding and analysis)</td><td><b>x64</b>, a physical machine or a VDI (OS not stated; Notepad++ is Windows-only)</td><td>8 GB RAM minimum, plus a local <b>working directory with read/write rights</b> to extract, reorganise and repackage the source code</td><td>Google Chrome or Mozilla Firefox (Console, dashboards, online documentation); <b>7-Zip</b>; <b>Notepad++</b> or a similar editor; <b>DBeaver</b> (queries on the CAST Analysis, Dashboard and Measurement schemas); for custom CAST extensions only, <b>Flat Python</b> and <b>Flat Eclipse</b> — most of them in a zip file prepared by CAST; access to the source code to analyse (folder or zip); e-mail with the application teams and CAST; the CAST Support portal ('+SRC_OP+'). SCM client tools only if staff prepare checkouts themselves (question 9). No JDK needed here — CAST requires it on Windows servers only</td></tr>' : '') +
       '</tbody></table></div>';
 
     if(hasDashboards(a)){
@@ -2086,8 +2089,11 @@
     groups.push({title:'End-user workstation', items:endUserItems});
 
     if(hasAnalysis(a)){
-      groups.push({title:'Delivery / analyst workstation', items:[
-        item('delivery-workstation', 'Browser access to the Console communicated to delivery/analyst staff; SCM client tools only if they prepare source checkouts themselves — see question 9 for how source reaches the analysis-node')
+      groups.push({title:'CAST Operator workstation', items:[
+        item('operator-workstation', 'CAST Operator environment ready (x64 machine or VDI): Console access; source code to analyse (folder or zip) and a working directory with read/write rights; Chrome or Firefox; 7-Zip; Notepad++ or similar; DBeaver; Flat Python and Flat Eclipse if a custom extension is needed — most from CAST\'s tool zip. SCM client tools only if the Operator prepares checkouts (question 9)'),
+        item('operator-db', 'DBeaver access from the Operator workstation to the CAST Analysis, Dashboard and Measurement schemas on PostgreSQL (see the ports table)'),
+        item('operator-email', 'E-mail for the Operator decided: an account in your own domain, <b>or</b> network access to the Operator\'s CAST mail services (ask CAST for the hosts)'),
+        item('operator-support', 'Operator can reach the CAST Support portal (<code>castsoftware.zendesk.com</code>) to open and follow tickets')
       ]});
     }
 
@@ -2146,8 +2152,8 @@
 
   // Checklist phases (a second way to read the same items; ticks are keyed by item id, so both views share them).
   var CHECKLIST_PHASES = [
-    {key:'decide', title:'1 · Decide with your teams', ids:['server-sizing','pg-hosting','pg-ha','pg-version','pg-config','k8s-extdb','k8s-provider','rp-deployed','rp-tls','rp-extend-local','self-signed-trust','saml-sp','saml-needs-https','ldap-bind','ldaps-ca','oidc-register','oidc-claims','oidc-clock','oidc-network','oidc-needs-https','mcp','mcp-llm','license-key','extend-api-key','extend-local','ctx-url','db-tls','neo4j-dedicated','win-readonly-source','win-multi-install','install-fixed']},
-    {key:'prepare', title:'2 · Prepare before install day', ids:['firewall-rules','appgw-internal-lb','fw-docker-nat','win-firewall','shared-storage','dk-nfs','win-shared-folders','win-jdk','win-imaging-core','win-full-control','win-prechecks','dk-prechecks','curl','sudoers','podman-compose','podman-linger','tmp-exec','docker-hub','images-loaded','images-mirrored','extend-outbound','neo4j-connectivity','analysis-connectivity','analysis-db-path','smtp','highlight','k8s-storage','k8s-prep','k8s-cluster-rights','k8s-loadbalancer','k8s-telemetry','k8s-tls-key-unencrypted','k8s-etc-cast-imaging','k8s-install-time','helm-chart-clone','source-folder','browser','report-generator','delivery-workstation','audit-tools']},
+    {key:'decide', title:'1 · Decide with your teams', ids:['server-sizing','operator-email','pg-hosting','pg-ha','pg-version','pg-config','k8s-extdb','k8s-provider','rp-deployed','rp-tls','rp-extend-local','self-signed-trust','saml-sp','saml-needs-https','ldap-bind','ldaps-ca','oidc-register','oidc-claims','oidc-clock','oidc-network','oidc-needs-https','mcp','mcp-llm','license-key','extend-api-key','extend-local','ctx-url','db-tls','neo4j-dedicated','win-readonly-source','win-multi-install','install-fixed']},
+    {key:'prepare', title:'2 · Prepare before install day', ids:['firewall-rules','appgw-internal-lb','operator-workstation','operator-db','operator-support','fw-docker-nat','win-firewall','shared-storage','dk-nfs','win-shared-folders','win-jdk','win-imaging-core','win-full-control','win-prechecks','dk-prechecks','curl','sudoers','podman-compose','podman-linger','tmp-exec','docker-hub','images-loaded','images-mirrored','extend-outbound','neo4j-connectivity','analysis-connectivity','analysis-db-path','smtp','highlight','k8s-storage','k8s-prep','k8s-cluster-rights','k8s-loadbalancer','k8s-telemetry','k8s-tls-key-unencrypted','k8s-etc-cast-imaging','k8s-install-time','helm-chart-clone','source-folder','browser','report-generator','delivery-workstation','audit-tools']},
     {key:'install', title:'3 · Install day', ids:['mcp-install','win-install-media','win-config-variables','dk-config','dk-install-plan','dk-dashboards-standalone','win-dashboards-standalone']},
     {key:'after', title:'4 · After the installation', ids:['proxy-settings','win-services','win-startup-checker','win-https','appgw-saml-rewrite','oidc-keycloak','oidc-admin','oidc-disable-local','kc-accounts','kc-redirect-uris','k8s-backup']}
   ];
