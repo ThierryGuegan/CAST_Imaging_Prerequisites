@@ -45,12 +45,11 @@ const DOCKER_COUNT = { full: '13 containers', 'viewer-readonly': '11 containers'
     const txt = await page.evaluate(k => { const e = document.querySelector('[data-check-key="win-services:' + k + '"]'); return e ? e.closest('li,label,div').innerText : ''; }, sc);
     if (!new RegExp('\\b' + n + '\\b').test(txt)) fails.push('windows ' + sc + ': expected ' + n + ' services in the checklist');
   }
-  for (const [sc, label] of Object.entries(DOCKER_COUNT)) {
+  for (const sc of Object.keys(DOCKER_COUNT)) {
     await L.set(page, { platform: 'docker', scenario: sc, topology: 'single', dbHosting: 'colocated' });
     const keys = await L.checkKeys(page);
-    const txt = await page.evaluate(() => { const e = document.querySelector('[data-check-key^="dk-install-plan"]'); return e ? e.closest('li,label,div').innerText : ''; });
-    if (!txt.includes(label)) fails.push('docker ' + sc + ': expected "' + label + '" in the install plan');
-    if (sc === 'full' && !/install\.sh all/.test(txt)) fails.push('docker full single: install command should be "all"');
+    if (keys.some(k => /^dk-install-plan/.test(k))) fails.push('docker ' + sc + ': the install plan is an installation step, not a prerequisite (maintainer, 2026-12-02)');
+    if (!keys.some(k => /^dk-hosts/.test(k))) fails.push('docker ' + sc + ': host-rules item missing');
     if (sc === 'dashboards-only' && !keys.includes('dk-dashboards-standalone')) fails.push('docker dashboards-only: standalone item missing');
   }
 
