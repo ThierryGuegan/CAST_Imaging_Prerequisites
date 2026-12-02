@@ -1,5 +1,5 @@
 // Feature checks for the exports and helpers: ports CSV, values.yaml starting point, comparison, clickable chips,
-// "points to confirm" list. Usage: node tests/features.js
+// absence of the removed "points to confirm" list. Usage: node tests/features.js
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -17,10 +17,9 @@ const L = require('./lib');
     return { name: dl.suggestedFilename(), text: fs.readFileSync(file, 'utf8') };
   }
 
-  // points to confirm + chips
+  // no points-to-confirm box; chips
   await L.set(page, { platform: 'kubernetes', k8sProvider: 'aks', reverseProxy: 'appgw', scenario: 'full', egress: 'airgapped' });
-  ok(await page.$('#confirm-box'), 'points-to-confirm box missing');
-  ok(await page.evaluate(() => document.querySelectorAll('#confirm-box li').length) > 0, 'points-to-confirm list empty');
+  ok(!(await page.$('#confirm-box')) && !/Points to confirm with CAST/.test(await L.resultsText(page)), 'points-to-confirm box should be gone (maintainer, 2026-12-02)');
   await page.click('.chip[data-q="reverseProxy"]');
   ok(await page.evaluate(() => document.activeElement && document.activeElement.name === 'reverseProxy'), 'chip did not focus its question');
 

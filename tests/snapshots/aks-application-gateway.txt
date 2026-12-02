@@ -1,6 +1,5 @@
 At a glance — Kubernetes (Microsoft Azure — AKS) · Analysis + Dashboards (no Viewer) · Shared nodes: 6 cluster node(s) minimum and 2 workstation role(s); 11 mandatory network flows out of 23; checklist: 7 to decide, 15 to prepare, 0 for the install day, 4 after the installation.
 How to read this document
-Points to confirm with CAST (7) — statements below are this tool's inference, come from a summary of a CAST page, or are not stated on CAST's pages
 1. Hardware sizing for your profile
 Project scale profile: 150–500 applications, 10–50 concurrent users — drives the sizing baseline below.
 1 pod resource request(s) to fit on your cluster, requiring 6 cluster nodes minimum (4 vCPU / 32 GB RAM per node minimum, per CAST's Kubernetes hardware doc — see the callout below), plus 1 workstation covering 2 roles (end-user + CAST Operator — can be the same machine, or split across more if your team prefers) to access it.

@@ -3,6 +3,7 @@
 One line per decision the maintainer made, newest first. **Never re-flag these.** Details, sources and the reasoning live in `documentation-map.md`; record a new decision here *and* there.
 
 ## 2026-12-02
+- **No "Points to confirm with CAST" box** in the generated document (maintainer). Inferences and unconfirmed statements stay marked inline (`.hint`); "How to read this document" says so. Do not re-add the box.
 - **RHEL 10 is supported with Podman too** (maintainer). CAST's software page lists RHEL 10 for Docker only; the tool's Podman list now carries it (no maintainer mention in client-facing text).
 - **CAST Operator workstation also needs MobaXterm, PuTTY and WinSCP** (maintainer). On Docker / Podman the ports table adds a conditional *Operator workstation → Linux hosts TCP 22 (SSH / SFTP)* row, labelled inference (the tools are named, not the port).
 - **CAST Operator workstation OS: Windows** (maintainer), x64, physical machine or VDI.

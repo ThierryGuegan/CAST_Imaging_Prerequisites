@@ -538,6 +538,7 @@
   // clock and tells you nothing about how fresh the underlying content is.
   var TOOL_VERSION = '2026-12-02';
   var CHANGELOG = [
+    ['2026-12-02', 'The "Points to confirm with CAST" box is removed from the generated document (maintainer); inferences stay marked where they appear'],
     ['2026-12-02', 'RHEL 10 added to the Podman distributions; MobaXterm, PuTTY and WinSCP on the CAST Operator workstation (with an SSH / SFTP row on Docker / Podman)'],
     ['2026-12-02', 'CAST Operator workstation: Windows x64 (maintainer)'],
     ['2026-12-02', 'CAST Operator workstation (x64 machine or VDI): source access and working directory, Chrome/Firefox, 7-Zip, Notepad++, DBeaver, Flat Python/Eclipse, e-mail and Support portal; DBeaver → PostgreSQL row and four checklist items'],
@@ -2140,10 +2141,10 @@
       (isK8s ? '<b>'+k8sMinNodes+'</b> cluster node(s) minimum' : '<b>'+serverMachineCount+'</b> server machine(s)')+' and <b>'+workstationRoleCount+'</b> workstation role(s); <b>'+portRows.filter(function(row){ return row.tag === 'mandatory'; }).length+'</b> mandatory network flows out of '+portRows.length+'; checklist: <b>'+glance.decide+'</b> to decide, <b>'+glance.prepare+'</b> to prepare, <b>'+glance.install+'</b> for the install day, <b>'+glance.after+'</b> after the installation.</div>';
     var howToRead = '<details class="callout info confirm-box" id="how-to-read"><summary><b>How to read this document</b></summary><ul>' +
       '<li><b>At a glance</b> gives the size of the installation and how much there is to do; each numbered section below can be folded.</li>' +
-      '<li><b>Points to confirm with CAST</b> are statements this tool infers or takes from a summary of a CAST page — check them before relying on them. <b>Where CAST\'s own pages disagree</b> names the contradictions your answers run into; the tool shows both values and does not choose.</li>' +
+      '<li>Statements this tool infers or takes from a summary of a CAST page are marked as such where they appear — check them before relying on them. <b>Where CAST\'s own pages disagree</b> names the contradictions your answers run into; the tool shows both values and does not choose.</li>' +
       '<li>The <b>checklist</b> at the end can be read by machine / role or by phase (decide, prepare, install day, after); ticks are kept in your browser and survive changes of answers.</li>' +
       '<li>Every fact comes from CAST\'s documentation, the chart repositories or a clearly labelled inference; the tool\'s footer gives the date of its last content update.</li></ul></details>';
-    allHtml = glanceHtml + howToRead + pointsToConfirm(allHtml) + pagesDisagree(a) + allHtml;
+    allHtml = glanceHtml + howToRead + pagesDisagree(a) + allHtml;
     document.getElementById('results-content').innerHTML = allHtml;
     makeSectionsCollapsible();
     applyPortsFilter();
@@ -2204,27 +2205,6 @@
     });
   }
 
-  // Points to confirm with CAST: every note in the generated document that the tool itself labels as an inference or as not confirmed.
-  function pointsToConfirm(html){
-    var tmp = document.createElement('div'); tmp.innerHTML = html;
-    var seen = {}, groups = [], current = null, total = 0;
-    tmp.querySelectorAll('h2, h3, .hint').forEach(function(el){
-      if(el.tagName === 'H2' || el.tagName === 'H3'){ current = {title: el.textContent.replace(/\s+/g, ' ').trim(), items: []}; groups.push(current); return; }
-      var tx = el.textContent.replace(/^\s*[—-]\s*/, '').replace(/^\(|\)$/g, '').replace(/\s+/g, ' ').trim();
-      if(!/inference|not independently|not verified|unconfirmed|not confirmed|not stated|not covered|not documented|AIFE|no CAST page|per a summary/i.test(tx)) return;
-      var row = el.closest('tr'), li = el.closest('li');
-      var ctx = row ? row.children[0].textContent.replace(/\s+/g, ' ').trim() : li ? (function(){ var cl = li.cloneNode(true); cl.querySelectorAll('.hint').forEach(function(x){ x.remove(); }); return cl.textContent.replace(/\s+/g, ' ').trim().slice(0, 90); })() : '';
-      var key = (current ? current.title : '') + '|' + ctx + '|' + tx.slice(0, 80);
-      if(seen[key]) return; seen[key] = true;
-      if(!current){ current = {title: 'General', items: []}; groups.push(current); }
-      current.items.push((ctx ? '<b>' + esc(ctx.slice(0, 70)) + '</b> — ' : '') + esc(tx.length > 240 ? tx.slice(0, 237) + '…' : tx));
-      total++;
-    });
-    groups = groups.filter(function(g){ return g.items.length; });
-    if(!total) return '';
-    return '<details class="callout info confirm-box" id="confirm-box"><summary><b>Points to confirm with CAST ('+total+')</b> — statements below are this tool\'s inference, come from a summary of a CAST page, or are not stated on CAST\'s pages</summary>' +
-      groups.map(function(g){ return '<p style="margin:10px 0 2px;"><b>'+esc(g.title)+'</b></p><ul><li>'+g.items.join('</li><li>')+'</li></ul>'; }).join('') + '</details>';
-  }
   // Where CAST's own pages contradict each other, limited to the cases the current answers actually hit.
   function pagesDisagree(a){
     var o = [];
@@ -2603,7 +2583,7 @@
     var c = e.target.closest('.chip[data-q]'); if(c){ e.preventDefault(); goToQuestion(c); }
   });
 
-  // The "points to confirm" list is collapsed on screen; open it for the printout.
+  // The reading-aid boxes are collapsed on screen; open them for the printout.
   window.addEventListener('beforeprint', function(){ document.querySelectorAll('details.confirm-box, details.section-box').forEach(function(d){ d.setAttribute('open', ''); }); });
   window.addEventListener('afterprint', function(){
     document.querySelectorAll('details.confirm-box').forEach(function(d){ d.removeAttribute('open'); });
