@@ -60,7 +60,7 @@ wrong one.
 Hold every claim to a clear bar:
 - **Confirmed** — a page read verbatim (or a search snippet) states it directly, and `sources.md` says which page. Fine to assert as fact.
 - **Reasonable inference** — implied by confirmed facts plus general technical knowledge (e.g., rootless Podman can't bind privileged ports — that's general Linux behavior, not something you need CAST to confirm). Fine to include, but say why you believe it.
-- **Unverifiable** — you can't find it and it's not inferable. Don't guess a number or invent a port. Either leave it out, or state clearly in the tool's own text that it's unconfirmed and link the doc page to check (the tool already has precedent for this — search for "not independently verified" or "not confirmed").
+- **Unverifiable** — you can't find it and it's not inferable. Don't guess a number or invent a port. Either leave it out, or state clearly in the tool's own text that it's unconfirmed and link the doc page to check (the tool already has precedent for this — search for "not independently verified" or "not confirmed"). These labels stay **inline**, next to the statement (a `.hint` span); the generated document has no "Points to confirm with CAST" summary box any more (maintainer decision, 2026-12-02) — do not re-add one.
 
 The user sometimes hands you facts directly (exact port numbers, component names) rather than asking you to search. Treat that as ground truth and skip the search step — but still sanity-check it against how the rest of the file is wired (does this port belong on one row or several? does it need gating like the others?).
 

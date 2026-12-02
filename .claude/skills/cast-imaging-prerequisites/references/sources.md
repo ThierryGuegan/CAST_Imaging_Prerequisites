@@ -38,7 +38,7 @@ The sizing calculator pages contain **no usable formula, table or example** (the
 ## CAST texts pasted by the maintainer (not pages)
 | Text | Date | What it states |
 |---|---|---|
-| "Other software required (x64) – CAST Operator environment" | 2026-12-02 | Operator (onboarding and analysis) reaches the Console; x64 machine or VDI; source access + read/write working directory; 7-Zip; Chrome or Firefox; Notepad++ (or similar), DBeaver (Analysis, Dashboard, Measurement schemas), Flat Python + Flat Eclipse for custom extensions — most in a CAST zip; e-mail via a customer-domain account or access to CAST mail services; CAST Support portal https://castsoftware.zendesk.com/ |
+| "Other software required (x64) – CAST Operator environment" | 2026-12-02 | Operator (onboarding and analysis) reaches the Console; x64 machine or VDI; source access + read/write working directory; 7-Zip; Chrome or Firefox; Notepad++ (or similar), DBeaver (Analysis, Dashboard, Measurement schemas), Flat Python + Flat Eclipse for custom extensions — most in a CAST zip (the maintainer added Windows as the OS, and MobaXterm, PuTTY, WinSCP, on 2026-12-02); e-mail via a customer-domain account or access to CAST mail services; CAST Support portal https://castsoftware.zendesk.com/ |
 
 ## CAST support answers (relayed by the maintainer — not pages)
 | Topic | Date | What it settles |
