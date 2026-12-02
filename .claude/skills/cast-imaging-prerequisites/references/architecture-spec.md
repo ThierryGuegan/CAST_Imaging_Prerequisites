@@ -592,7 +592,7 @@ own.
    Gateway, Console, Auth service, SSO Service, Control Panel, analysis-node, Viewer, Viewer-APIs,
    ETL service, AI-service, Dashboards, Neo4j, PostgreSQL, extend-proxy — gated by the same
    `has*(a)` predicates as everything else), OS/runtime version requirements, storage locations,
-   and a **Workstation components** table (End-user + CAST Operator workstation — x64 machine or VDI, the tools of CAST's Operator-environment list, `SRC_OP` names the source —, with their own
+   and a **Workstation components** table (End-user + CAST Operator workstation — Windows x64 machine or VDI, the tools of CAST's Operator-environment list, `SRC_OP` names the source —, with their own
    Operating system / Hardware / Software columns — the OS column is where any platform constraint
    from an optional add-on surfaces, e.g. CAST Report Generator's Windows-only UI or Notepad++
    having no cross-platform build when Audit context is selected). Server and Workstation
