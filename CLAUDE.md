@@ -25,6 +25,7 @@ left regenerates a sizing / ports / checklist document on the right. See `README
 - Keep provider-specific text to the selected provider (no Azure text on GKE), and gate text on `hasAnalysis` / `hasViewer` / `hasNeo4j` / `a.dbHosting` so it never names a component the answers exclude.
 - Pair controls by `data-check-key` / id, never by position; interactive controls inside the results carry `export-hide` so exports drop them.
 - Free text from the user (client/project name, imported JSON) always goes through `esc()` / `textContent` / `.value`, never into HTML. New questionnaire controls go inside `#form-pane` with a `name`/`id` so Save/Import answers (JSON) picks them up; bump `ANSWERS_SCHEMA` if a value's meaning changes.
+- The tool targets the **current CAST Imaging release (3.6.9)**: write no "(3.x.y or later)" qualifier and no step for older releases; when CAST ships a new release, re-read the pages and update `TOOL_VERSION`.
 - Inferences and unconfirmed statements are labelled **inline** (`.hint`) where they appear; there is no "Points to confirm with CAST" box in the generated document (removed on the maintainer's request).
 - Diagram: no line may cross a box; check dark *and* light screenshots after touching it.
 - Bump `TOOL_VERSION` when a fact the tool asserts changes, and add a line to the in-page `CHANGELOG` array; record the decision in `references/decisions.md`.
